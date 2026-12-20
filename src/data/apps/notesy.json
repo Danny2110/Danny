@@ -6,7 +6,7 @@
     "Notesy is a native macOS notes app designed for focus and speed. It features a HapticCanvasView for tactile input and a LiquidGlassBoxView for a modern, glass-like UI.",
     "Built for the modern Mac, it integrates deeply with system technologies to ensure your notes are always available, fast, and secure."
   ],
-  "version": "1.0.0",
+  "version": "4.0.0",
   "status": "stable",
   "category": "Productivity",
   "accent": "#F5A623",
@@ -25,10 +25,21 @@
   "featured": true,
   "order": 0,
   "download": {
-    "kind": "file",
-    "path": "/downloads/Notesy-1.0.0.zip",
-    "label": "Download for Mac"
+    "kind": "link",
+    "url": "https://github.com/Danny2110/Notesy/releases/download/v4.0.0/Notesy.app.zip",
+    "label": "Download for Mac",
+    "note": "Notesy v4.0.0 from GitHub Releases · 4.0 MB. Unsigned build: right-click → Open on first launch."
   },
+  "links": [
+    {
+      "label": "Website",
+      "url": "https://danny2110.github.io/Notesy/"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/Danny2110/Notesy"
+    }
+  ],
   "features": [
     {
       "title": "Haptic Canvas",

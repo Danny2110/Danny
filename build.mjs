@@ -200,7 +200,9 @@ function featuredTileHTML(app) {
   const d = downloadInfo(app);
   const cta = d.kind === "file"
     ? `<a class="btn btn-primary" href="${appHref(app)}">Learn more</a><a class="btn btn-secondary btn-secondary--dark" href="${esc(d.path)}" download>Download${d.size ? ` · ${esc(d.size)}` : ""}</a>`
-    : `<a class="btn btn-primary" href="${appHref(app)}">Learn more</a>`;
+    : d.kind === "link"
+      ? `<a class="btn btn-primary" href="${appHref(app)}">Learn more</a><a class="btn btn-secondary btn-secondary--dark" href="${esc(d.url)}">Download</a>`
+      : `<a class="btn btn-primary" href="${appHref(app)}">Learn more</a>`;
   return `<section class="hub-featured" aria-label="Featured app">
   <div class="hub-featured__inner">
     ${icon ? `<img class="hub-featured__icon" src="${esc(icon)}" alt="" width="128" height="128">` : ""}
@@ -275,7 +277,7 @@ function appPageHTML(site, app, apps) {
         <dl class="detail-list">
           <div><dt>Version</dt><dd>${esc(app.version || "—")}${app.status === "beta" ? " (Beta)" : ""}</dd></div>
           ${reqs.length ? `<div><dt>Runs on</dt><dd>${reqs.map(esc).join("<br>")}</dd></div>` : ""}
-          ${dl.kind === "file" ? `<div><dt>Download</dt><dd><a href="${esc(dl.path)}">${esc(dl.path.split("/").pop())}</a>${dl.size ? ` · ${esc(dl.size)}` : ""}</dd></div>` : ""}
+          ${dl.kind === "file" ? `<div><dt>Download</dt><dd><a href="${esc(dl.path)}">${esc(dl.path.split("/").pop())}</a>${dl.size ? ` · ${esc(dl.size)}` : ""}</dd></div>` : dl.kind === "link" && dl.url ? `<div><dt>Download</dt><dd><a href="${esc(dl.url)}">${esc(dl.label)}</a></dd></div>` : ""}
           ${app.category ? `<div><dt>Category</dt><dd>${esc(app.category)}</dd></div>` : ""}
           ${links.length ? `<div><dt>Links</dt><dd>${links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join(" · ")}</dd></div>` : ""}
         </dl>
