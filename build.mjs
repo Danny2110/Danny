@@ -21,6 +21,15 @@ const ASSETS_SRC = path.resolve(ROOT, arg("--assets", "src/assets"));
 const OUT_DIR = path.resolve(ROOT, arg("--out", "dist"));
 const SITE_PATH = path.join(ROOT, "src/data/site.json");
 
+// GitHub Pages serves project sites below /<repository>/ and user sites at
+// the domain root. Local builds stay root-based.
+const repositoryName = (process.env.GITHUB_REPOSITORY || "").split("/").pop() || "";
+const BASE_PATH = repositoryName && !/^.+\.github\.io$/i.test(repositoryName)
+  ? `/${repositoryName}` : "";
+function sitePath(pathname) {
+  return `${BASE_PATH}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
+}
+
 const errors = [];
 function fail(msg) { errors.push(msg); }
 
@@ -83,20 +92,20 @@ function normApp(a) {
 function assetURL(rel) {
   if (!rel) return null;
   if (/^https?:\/\//.test(rel)) return rel;
-  return `/assets/${rel}`;
+  return sitePath(`/assets/${rel}`);
 }
 function checkAsset(rel) {
   return existsSync(path.join(ASSETS_SRC, rel));
 }
 function appHref(app) {
   if (app.slug === "notesy") return "https://danny2110.github.io/Notesy/";
-  return `/${esc(app.slug)}/`;
+  return sitePath(`/${esc(app.slug)}/`);
 }
 
 // ---------------- shared chrome ----------------
 function headHTML({ title, description, css }) {
   const links = ["/styles/design-tokens.css", ...css]
-    .map((h) => `  <link rel="stylesheet" href="${h}">`).join("\n");
+    .map((h) => `  <link rel="stylesheet" href="${sitePath(h)}">`).join("\n");
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -104,8 +113,8 @@ function headHTML({ title, description, css }) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
-  <link rel="icon" href="/assets/site/favicon.svg" type="image/svg+xml">
-  <link rel="alternate icon" href="/assets/site/favicon.png" type="image/png">
+  <link rel="icon" href="${sitePath("/assets/site/favicon.svg")}" type="image/svg+xml">
+  <link rel="alternate icon" href="${sitePath("/assets/site/favicon.png")}" type="image/png">
 ${links}
 </head>`;
 }
@@ -113,10 +122,10 @@ ${links}
 function globalNavHTML(site) {
   return `<header class="global-nav">
   <div class="global-nav__inner">
-    <a class="global-nav__brand" href="/">${esc(site.name || site.title)}</a>
+    <a class="global-nav__brand" href="${sitePath("/")}">${esc(site.name || site.title)}</a>
     <nav class="global-nav__links" aria-label="Site">
-      <a href="/">Apps</a>
-      <a href="/downloads/">Downloads</a>
+      <a href="${sitePath("/")}">Apps</a>
+      <a href="${sitePath("/downloads/")}">Downloads</a>
       <a href="https://github.com/Danny2110">GitHub</a>
     </nav>
   </div>
@@ -126,11 +135,11 @@ function globalNavHTML(site) {
 function subNavHTML(app) {
   const d = downloadInfo(app);
   const cta = d.kind === "file" || d.kind === "link"
-    ? `<a class="sub-nav__cta" href="${d.kind === "file" ? esc(d.path) : esc(d.url)}"${d.kind === "file" ? " download" : ""}>Download</a>`
+    ? `<a class="sub-nav__cta" href="${d.kind === "file" ? esc(sitePath(d.path)) : esc(d.url)}"${d.kind === "file" ? " download" : ""}>Download</a>`
     : "";
   return `<header class="sub-nav">
   <div class="sub-nav__inner">
-    <a class="sub-nav__title" href="/${esc(app.slug)}/">${esc(app.name)}</a>
+    <a class="sub-nav__title" href="${sitePath(`/${esc(app.slug)}/`)}">${esc(app.name)}</a>
     <nav class="sub-nav__links" aria-label="${esc(app.name)}">
       <a href="#features">Features</a>
       ${app.screenshots?.length ? `<a href="#screens">Screens</a>` : ""}
@@ -146,13 +155,13 @@ function footerHTML(site, apps) {
   return `<footer class="footer">
   <div class="footer__inner">
     <div class="footer__brand">
-      <a class="footer__brand-name" href="/">${esc(site.name || site.title)}</a>
+      <a class="footer__brand-name" href="${sitePath("/")}">${esc(site.name || site.title)}</a>
       <p>${esc(site.tagline || "")}</p>
     </div>
     ${appLinks ? `<div class="footer__col"><h3>Apps</h3><ul>${appLinks}</ul></div>` : ""}
     <div class="footer__col"><h3>Site</h3><ul>
-      <li><a href="/">All apps</a></li>
-      <li><a href="/downloads/">Downloads</a></li>
+      <li><a href="${sitePath("/")}">All apps</a></li>
+      <li><a href="${sitePath("/downloads/")}">Downloads</a></li>
       <li><a href="https://github.com/Danny2110">GitHub</a></li>
     </ul></div>
   </div>
@@ -171,7 +180,7 @@ function pillHTML(app) {
 function downloadButtonHTML(app) {
   const d = downloadInfo(app);
   if (d.kind === "file") {
-    return `<a class="btn btn-primary" href="${esc(d.path)}" download>${esc(d.label)}${d.size ? ` · ${esc(d.size)}` : ""}</a>
+    return `<a class="btn btn-primary" href="${esc(sitePath(d.path))}" download>${esc(d.label)}${d.size ? ` · ${esc(d.size)}` : ""}</a>
       ${d.note ? `<p class="btn-note">${esc(d.note)}</p>` : `<p class="btn-note">Unsigned build: right-click → Open on first launch.</p>`}`;
   }
   if (d.kind === "link") {
@@ -199,7 +208,7 @@ function featuredTileHTML(app) {
   const icon = assetURL(app.icon);
   const d = downloadInfo(app);
   const cta = d.kind === "file"
-    ? `<a class="btn btn-primary" href="${appHref(app)}">Learn more</a><a class="btn btn-secondary btn-secondary--dark" href="${esc(d.path)}" download>Download${d.size ? ` · ${esc(d.size)}` : ""}</a>`
+    ? `<a class="btn btn-primary" href="${appHref(app)}">Learn more</a><a class="btn btn-secondary btn-secondary--dark" href="${esc(sitePath(d.path))}" download>Download${d.size ? ` · ${esc(d.size)}` : ""}</a>`
     : d.kind === "link"
       ? `<a class="btn btn-primary" href="${appHref(app)}">Learn more</a><a class="btn btn-secondary btn-secondary--dark" href="${esc(d.url)}">Download</a>`
       : `<a class="btn btn-primary" href="${appHref(app)}">Learn more</a>`;
@@ -277,7 +286,7 @@ function appPageHTML(site, app, apps) {
         <dl class="detail-list">
           <div><dt>Version</dt><dd>${esc(app.version || "—")}${app.status === "beta" ? " (Beta)" : ""}</dd></div>
           ${reqs.length ? `<div><dt>Runs on</dt><dd>${reqs.map(esc).join("<br>")}</dd></div>` : ""}
-          ${dl.kind === "file" ? `<div><dt>Download</dt><dd><a href="${esc(dl.path)}">${esc(dl.path.split("/").pop())}</a>${dl.size ? ` · ${esc(dl.size)}` : ""}</dd></div>` : dl.kind === "link" && dl.url ? `<div><dt>Download</dt><dd><a href="${esc(dl.url)}">${esc(dl.label)}</a></dd></div>` : ""}
+          ${dl.kind === "file" ? `<div><dt>Download</dt><dd><a href="${esc(sitePath(dl.path))}">${esc(dl.path.split("/").pop())}</a>${dl.size ? ` · ${esc(dl.size)}` : ""}</dd></div>` : dl.kind === "link" && dl.url ? `<div><dt>Download</dt><dd><a href="${esc(dl.url)}">${esc(dl.label)}</a></dd></div>` : ""}
           ${app.category ? `<div><dt>Category</dt><dd>${esc(app.category)}</dd></div>` : ""}
           ${links.length ? `<div><dt>Links</dt><dd>${links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join(" · ")}</dd></div>` : ""}
         </dl>
@@ -318,9 +327,9 @@ function downloadsHTML(site, apps) {
     try { size = humanBytes(statSync(path.join(ROOT, "public", a.download.path.replace(/^\//, ""))).size); } catch {}
     const exists = existsSync(path.join(ROOT, "public", a.download.path.replace(/^\//, "")));
     const file = exists
-      ? `<a href="${esc(a.download.path)}" download>${esc(a.download.path.split("/").pop())}</a>`
+      ? `<a href="${esc(sitePath(a.download.path))}" download>${esc(a.download.path.split("/").pop())}</a>`
       : `<span class="muted">${esc(a.download.path.split("/").pop())} (soon)</span>`;
-    return `<tr><td><a href="/${esc(a.slug)}/">${esc(a.name)}</a></td><td>v${esc(a.version || "—")}</td><td>${file}</td><td>${esc(size || "—")}</td></tr>`;
+    return `<tr><td><a href="${sitePath(`/${esc(a.slug)}/`)}">${esc(a.name)}</a></td><td>v${esc(a.version || "—")}</td><td>${file}</td><td>${esc(size || "—")}</td></tr>`;
   }).join("\n      ");
   return `${headHTML({ title: `Downloads — ${site.title}`, description: `Every downloadable build for ${site.name}.`, css: ["/styles/base.css", "/styles/hub.css"] })}
 <body class="hub-page dl-page">
@@ -395,7 +404,7 @@ async function main() {
     `${headHTML({ title: `Not found — ${site.title}`, description: "This page does not exist.", css: ["/styles/base.css", "/styles/hub.css"] })}
 <body class="hub-page">
 ${globalNavHTML(site)}
-<main class="notfound"><h1>Lost?</h1><p>That page is not here. <a href="/">Back to the apps ›</a></p></main>
+<main class="notfound"><h1>Lost?</h1><p>That page is not here. <a href="${sitePath("/")}">Back to the apps ›</a></p></main>
 </body>
 </html>`);
 
