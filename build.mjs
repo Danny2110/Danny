@@ -29,6 +29,12 @@ const BASE_PATH = repositoryName && !/^.+\.github\.io$/i.test(repositoryName)
 function sitePath(pathname) {
   return `${BASE_PATH}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
 }
+// Cache-bust stylesheets and scripts per deploy so returning browsers pick up
+// fresh CSS/JS as soon as the new HTML loads.
+const ASSET_VERSION = (process.env.GITHUB_SHA || "local").slice(0, 8);
+function assetHref(pathname) {
+  return `${sitePath(pathname)}?v=${ASSET_VERSION}`;
+}
 
 const errors = [];
 function fail(msg) { errors.push(msg); }
@@ -105,7 +111,7 @@ function appHref(app) {
 // ---------------- shared chrome ----------------
 function headHTML({ title, description, css }) {
   const links = ["/styles/design-tokens.css", ...css]
-    .map((h) => `  <link rel="stylesheet" href="${sitePath(h)}">`).join("\n");
+    .map((h) => `  <link rel="stylesheet" href="${assetHref(h)}">`).join("\n");
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -116,7 +122,7 @@ function headHTML({ title, description, css }) {
   <link rel="icon" href="${sitePath("/assets/site/favicon.svg")}" type="image/svg+xml">
   <link rel="alternate icon" href="${sitePath("/assets/site/favicon.png")}" type="image/png">
 ${links}
-  <script src="${sitePath("/scripts/motion.js")}" defer></script>
+  <script src="${assetHref("/scripts/motion.js")}" defer></script>
 </head>`;
 }
 
