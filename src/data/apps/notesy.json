@@ -26,9 +26,9 @@
   "order": 0,
   "download": {
     "kind": "link",
-    "url": "https://github.com/Danny2110/Notesy/releases/download/v4.0.0/Notesy.app.zip",
+    "url": "https://github.com/Danny2110/Notesy/releases/tag/v4.0.0",
     "label": "Download for Mac",
-    "note": "Notesy v4.0.0 from GitHub Releases · 4.0 MB. Unsigned build: right-click → Open on first launch."
+    "note": "Notesy v4.0.0 on GitHub Releases · 4.0 MB. Unsigned build: right-click → Open on first launch."
   },
   "links": [
     {
