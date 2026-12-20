@@ -116,6 +116,7 @@ function headHTML({ title, description, css }) {
   <link rel="icon" href="${sitePath("/assets/site/favicon.svg")}" type="image/svg+xml">
   <link rel="alternate icon" href="${sitePath("/assets/site/favicon.png")}" type="image/png">
 ${links}
+  <script src="${sitePath("/scripts/motion.js")}" defer></script>
 </head>`;
 }
 

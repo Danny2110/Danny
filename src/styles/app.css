@@ -11,7 +11,12 @@
 }
 .tile--light { background: var(--color-canvas); color: var(--color-ink); }
 .tile--parchment { background: var(--color-canvas-parchment); color: var(--color-ink); }
-.tile--dark { background: var(--color-surface-tile-1); color: var(--color-on-dark); }
+.tile--dark {
+  background: var(--color-surface-tile-1);
+  color: var(--color-on-dark);
+  margin: 0 24px;
+  border-radius: var(--radius-xl);
+}
 
 .tile__inner {
   max-width: 1024px;
@@ -46,7 +51,7 @@
 .app-hero__icon img {
   width: 128px;
   height: 128px;
-  border-radius: 28px;
+  border-radius: var(--radius-xl);
   box-shadow: rgba(0, 0, 0, 0.22) 3px 5px 30px 0;
 }
 .app-hero__letter {
@@ -55,7 +60,7 @@
   justify-content: center;
   width: 128px;
   height: 128px;
-  border-radius: 28px;
+  border-radius: var(--radius-xl);
   background: var(--color-canvas-parchment);
   border: 1px solid var(--color-hairline);
   font-size: 56px;
@@ -102,7 +107,7 @@
 .app-hero__shot img {
   width: 100%;
   height: auto;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: rgba(0, 0, 0, 0.22) 3px 5px 30px 0;
 }
 
@@ -193,10 +198,12 @@
 
 @media (max-width: 834px) {
   .feature-grid { gap: 32px; }
+  .tile--dark { margin: 0 16px; border-radius: 28px; }
 }
 
 @media (max-width: 640px) {
   .tile { padding: 48px 20px; }
+  .tile--dark { margin: 0 12px; border-radius: var(--radius-lg); }
   .app-hero { padding-top: 40px; }
   .app-hero__title { font-size: var(--text-display-md); letter-spacing: -0.374px; }
   .app-hero__lead { font-size: var(--text-body); line-height: var(--leading-body); }
@@ -210,5 +217,5 @@
 @media (max-width: 480px) {
   .app-hero__title { font-size: 28px; }
   .app-hero__icon img,
-  .app-hero__letter { width: 96px; height: 96px; border-radius: 22px; }
+  .app-hero__letter { width: 96px; height: 96px; border-radius: 26px; }
 }
